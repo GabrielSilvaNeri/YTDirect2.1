@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>YTDirect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #0f0f0f;
+      color: #fff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .box {
+      background: #1c1c1c;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(0,0,0,.6);
+    }
+
+    h1 {
+      color: #ff0000;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #ccc;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 8px;
+      border: none;
+      background: #ff0000;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .result {
+      margin-top: 20px;
+      word-break: break-all;
+      font-size: 14px;
+      color: #4caf50;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="box">
+    <h1>YTDirect</h1>
+    <p>Gere links que abrem direto no app do YouTube</p>
+
+    <input id="ytlink" placeholder="Cole o link do YouTube aqui" />
+    <button onclick="gerar()">Gerar link</button>
+
+    <div class="result" id="resultado"></div>
+  </div>
+
+  <script>
+    function gerar() {
+      const input = document.getElementById("ytlink").value.trim();
+      if (!input) return;
+
+      const url = new URL(input);
+      const videoId = url.searchParams.get("v");
+
+      if (!videoId) {
+        alert("Link inválido");
+        return;
+      }
+
+      const linkFinal = `${location.origin}${location.pathname}?v=${videoId}`;
+      document.getElementById("resultado").innerText = linkFinal;
+    }
+
+    (function abrirVideo() {
+      const params = new URLSearchParams(window.location.search);
+      const videoId = params.get("v");
+
+      if (!videoId) return;
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isMobile) {
+        // tenta abrir o app
+        window.location.href = `youtube://watch?v=${videoId}`;
+
+        // fallback automático para web
+        setTimeout(() => {
+          window.location.href = `https://www.youtube.com/watch?v=${videoId}`;
+        }, 1500);
+      } else {
+        // desktop vai direto pro YouTube web
+        window.location.href = `https://www.youtube.com/watch?v=${videoId}`;
+      }
+    })();
+  </script>
+
+</body>
+</html>
